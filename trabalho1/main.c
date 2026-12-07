@@ -1,0 +1,56 @@
+// Main file of the serial port project.
+// NOTE: This file must not be changed.
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/time.h>
+
+#include "include/application_layer.h"
+
+#define BAUDRATE 9600
+#define N_TRIES 3
+#define TIMEOUT 4
+
+// Arguments:
+//   $1: /dev/ttySxx
+//   $2: tx | rx
+//   $3: filename
+int main(int argc, char *argv[])
+{
+    if (argc < 4)
+    {
+        printf("Usage: %s /dev/ttySxx tx|rx filename\n", argv[0]);
+        exit(1);
+    }
+
+    const char *serialPort = argv[1];
+    const char *role = argv[2];
+    const char *filename = argv[3];
+
+    printf("Starting link-layer protocol application\n"
+           "  - Serial port: %s\n"
+           "  - Role: %s\n"
+           "  - Baudrate: %d\n"
+           "  - Number of tries: %d\n"
+           "  - Timeout: %d\n"
+           "  - Filename: %s\n",
+           serialPort,
+           role,
+           BAUDRATE,
+           N_TRIES,
+           TIMEOUT,
+           filename);
+
+    struct timeval start, end;
+    gettimeofday(&start, NULL);
+
+    applicationLayer(serialPort, role, BAUDRATE, N_TRIES, TIMEOUT, filename);
+
+    gettimeofday(&end, NULL);
+
+    double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_usec - start.tv_usec) / 1000000.0;
+
+    printf("It took %.6f seconds\n", elapsed_time);
+
+    return 0;
+}
